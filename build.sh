@@ -3,7 +3,11 @@
 
 set -e # Stop the script immediately if any command fails
 
-CFITSIO_VERSION="4.6.3"
+# Verify required tools are available
+command -v emcc >/dev/null 2>&1 || { echo "Error: Emscripten (emcc) not found. Install emsdk first: https://emscripten.org/docs/getting_started/downloads.html"; exit 1; }
+command -v cmake >/dev/null 2>&1 || { echo "Error: CMake not found. Install it with: brew install cmake (macOS) or apt-get install cmake (Linux)"; exit 1; }
+
+CFITSIO_VERSION="4.8.0"
 CFITSIO_DIR="cfitsio-${CFITSIO_VERSION}"
 CFITSIO_BUILD_DIR="${CFITSIO_DIR}/build"
 LIBCFITSIO="${CFITSIO_BUILD_DIR}/libcfitsio.a"
@@ -19,7 +23,7 @@ echo "=== WASM-CFITSIO + WCSLIB BUILD SCRIPT ==="
 
 # Step 1: Download and extract cfitsio
 if [ ! -d "$CFITSIO_DIR" ]; then
-    echo "[1/4] Downloading cfitsio..."
+    echo "[1/5] Downloading cfitsio..."
     curl -O https://heasarc.gsfc.nasa.gov/FTP/software/fitsio/c/cfitsio-${CFITSIO_VERSION}.tar.gz
     tar -zxvf cfitsio-${CFITSIO_VERSION}.tar.gz
     rm cfitsio-${CFITSIO_VERSION}.tar.gz
@@ -27,7 +31,7 @@ fi
 
 # Step 2: Compile libcfitsio.a
 if [ ! -f "$LIBCFITSIO" ]; then
-    echo "[2/3] Compiling libcfitsio.a for WebAssembly..."
+    echo "[2/5] Compiling libcfitsio.a for WebAssembly..."
     
     mkdir -p "$CFITSIO_BUILD_DIR"
     cd "$CFITSIO_BUILD_DIR"
@@ -45,17 +49,18 @@ if [ ! -f "$LIBCFITSIO" ]; then
     cd ../../
 fi
 
-# Step 3: Download and Compile wcslib
+# Step 3: Download wcslib
 if [ ! -d "$WCSLIB_DIR" ]; then
-    echo "[3/4] Downloading wcslib..."
+    echo "[3/5] Downloading wcslib..."
     # ATNF provides the official WCSLIB distributions via HTTPS
     curl -O https://www.atnf.csiro.au/computing/software/wcs/wcslib-releases/wcslib-${WCSLIB_VERSION}.tar.bz2
     tar -xjvf wcslib-${WCSLIB_VERSION}.tar.bz2
     rm wcslib-${WCSLIB_VERSION}.tar.bz2
 fi
 
+# Step 4: Compile libwcs.a
 if [ ! -f "$LIBWCS" ]; then
-    echo "[3/4] Compiling libwcs.a..."
+    echo "[4/5] Compiling libwcs.a..."
     cd "$WCSLIB_DIR"
 
     echo "Updating GNU config scripts for WASM support..."
@@ -77,8 +82,8 @@ if [ ! -f "$LIBWCS" ]; then
     cd ../
 fi
 
-# Step 4: Build the final WebAssembly module
-echo "[4/4] Compiling JavaScript/WASM wrapper..."
+# Step 5: Build the final WebAssembly module
+echo "[5/5] Compiling JavaScript/WASM wrapper..."
 mkdir -p dist
 
 em++ src/cpp/wrapper.cpp "$LIBCFITSIO" "$LIBWCS" \
