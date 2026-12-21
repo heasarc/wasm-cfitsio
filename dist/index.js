@@ -27,10 +27,11 @@ export class FitsFile {
 
         const fitsInstance = new wasmModule.FitsWrapper(virtualFilename);
         
-        if (fitsInstance.getStatus() !== 0) {
+        const status = fitsInstance.getStatus();
+        if (status !== 0) {
             fitsInstance.delete();
             wasmModule.FS.unlink(virtualFilename);
-            throw new Error(`Failed to open FITS file. Status: ${fitsInstance.getStatus()}`);
+            throw new Error(`Failed to open FITS file. Status: ${status}`);
         }
 
         return new FitsFile(wasmModule, virtualFilename, fitsInstance);
