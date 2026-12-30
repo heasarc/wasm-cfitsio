@@ -58,6 +58,50 @@ describe('FitsFile WASM Library', () => {
         });
     });
 
+    describe('FITS checksums', () => {
+        it('should write and verify DATASUM and CHECKSUM for the current HDU', async () => {
+            const fileData = loadFixture('test.fits');
+            const fits = await FitsFile.open(fileData);
+
+            try {
+                expect(fits.writeChecksum()).toBe(0);
+                expect(fits.readKeyword('DATASUM')).not.toBeNull();
+                expect(fits.readKeyword('CHECKSUM')).not.toBeNull();
+                expect(fits.readKeyword('CHECKVER')).toBeNull();
+                expect(fits.verifyChecksum()).toEqual({ dataOk: 1, headerOk: 1 });
+
+                const savedBytes = fits.save();
+                const reopened = await FitsFile.open(savedBytes);
+                try {
+                    expect(reopened.verifyChecksum()).toEqual({ dataOk: 1, headerOk: 1 });
+                } finally {
+                    reopened.close();
+                }
+            } finally {
+                fits.close();
+            }
+        });
+
+        it('should write checksums only for the selected HDU', async () => {
+            const fileData = loadFixture('test.fits');
+            const fits = await FitsFile.open(fileData);
+
+            try {
+                if (fits.getNumHDUs() < 2) return;
+
+                const primaryChecksum = fits.verifyChecksum();
+                fits.moveToHDU(2);
+                expect(fits.writeChecksum()).toBe(0);
+                expect(fits.verifyChecksum()).toEqual({ dataOk: 1, headerOk: 1 });
+
+                fits.moveToHDU(1);
+                expect(fits.verifyChecksum()).toEqual(primaryChecksum);
+            } finally {
+                fits.close();
+            }
+        });
+    });
+
     describe('Binary Tables (btable.fits)', () => {
         it('should read binary table dimensions and columns', async () => {
             const fileData = loadFixture('btable.fits');

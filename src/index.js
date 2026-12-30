@@ -49,6 +49,12 @@ export class FitsFile {
     pixToWorld(x, y) { return this.fits.pixToWorld(Number(x), Number(y)); }
     worldToPix(ra, dec) { return this.fits.worldToPix(Number(ra), Number(dec)); }
     getPixelScale() { return this.fits.getPixelScale() ?? null; }
+
+    /** Computes and writes DATASUM and CHECKSUM for the current HDU. */
+    writeChecksum() {
+        return this.fits.writeChecksum();
+    }
+
     verifyChecksum() {
         const result = this.fits.verifyChecksum();
         if (!result) return null;

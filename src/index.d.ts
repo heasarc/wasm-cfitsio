@@ -152,6 +152,9 @@ export class FitsFile {
     /** Gets the WCS pixel scale (coordinate deltas) and physical units */
     getPixelScale(): PixelScale | null;
 
+    /** Computes and writes DATASUM and CHECKSUM for the current HDU. Call save() to persist the updated bytes. */
+    writeChecksum(): number;
+
     /** Verifies CHECKSUM and DATASUM keywords against actual data. Returns null if no file open.
      *  dataOk/headerOk: 1=verified, 0=keyword not present, -1=verification failed */
     verifyChecksum(): { dataOk: number; headerOk: number } | null;

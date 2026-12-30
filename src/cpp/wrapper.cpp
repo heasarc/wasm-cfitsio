@@ -631,6 +631,14 @@ public:
         result.set("y", pixcrd[1]);
         return result;
     }
+    // Compute and write DATASUM and CHECKSUM for the current HDU
+    int writeChecksum() {
+        if (status || fptr == nullptr) return -1;
+        int local_status = 0;
+        fits_write_chksum(fptr, &local_status);
+        return local_status;
+    }
+
     val verifyChecksum() {
         if (fptr == nullptr) return val::null();
         int dataok = 0, hduok = 0;
@@ -678,6 +686,7 @@ EMSCRIPTEN_BINDINGS(fits_module) {
         .function("pixToWorld", &FitsWrapper::pixToWorld)
         .function("worldToPix", &FitsWrapper::worldToPix)
         .function("getPixelScale", &FitsWrapper::getPixelScale)
+        .function("writeChecksum", &FitsWrapper::writeChecksum)
         .function("verifyChecksum", &FitsWrapper::verifyChecksum)
         .function("getColumnInfo", &FitsWrapper::getColumnInfo)
         .function("writeCellDouble", &FitsWrapper::writeCellDouble)
