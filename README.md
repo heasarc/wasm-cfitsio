@@ -4,11 +4,20 @@ A WebAssembly (WASM) port of `cfitsio` and `wcslib` libraries. It is used primar
 
 This package allows you to read, modify, and write FITS files directly in JavaScript and TypeScript. It is designed to work in both Node.js and modern web browsers.
 
+See the [user guide](docs/README.md) for the complete API reference and examples.
+
 ---
 
 ## Installation
 
-To use it locally in another project:
+The package is distributed through GitHub Releases, not the npm registry. Install a release tarball directly:
+
+```bash
+npm install https://github.com/heasarc/wasm-cfitsio/releases/download/v0.0.12/wasm-cfitsio-0.0.12.tgz
+```
+
+Replace `0.0.12` with the release version you need. To use a local checkout instead:
+
 ```bash
 # In this directory:
 npm link
@@ -16,8 +25,6 @@ npm link
 # In your target project:
 npm link wasm-cfitsio
 ```
-
-Alternatively, run `npm pack` to package it in a tar file, then install it in other applications with `npm add /path/to/wasm-cfitsio-??.tgz`
 
 ---
 
@@ -41,7 +48,7 @@ async function readImage() {
         // Move to the image extension if the primary HDU is empty
         if (fits.getNumHDUs() > 1) fits.moveToHDU(2);
 
-        // Read the image data (Zero-copy)
+        // Read the image data
         const image = fits.readImage();
         
         console.log(`FITS BITPIX: ${image.bitpix}`);
@@ -104,6 +111,21 @@ async function modifyFile(fileData: Uint8Array) {
     }
 }
 ```
+
+### 4. Writing and checking FITS checksums
+
+Checksums apply to the current HDU. `writeChecksum()` creates or updates the standard `DATASUM` and `CHECKSUM` keywords. Call `save()` to include the changes in the returned file bytes.
+
+```typescript
+fits.moveToHDU(1);
+const status = fits.writeChecksum();
+if (status !== 0) throw new Error(`Checksum update failed: ${status}`);
+
+console.log(fits.verifyChecksum()); // { dataOk: 1, headerOk: 1 }
+const outputBytes = fits.save();
+```
+
+The method does not create a `CHECKVER` keyword. Select and update each HDU separately when a file has multiple HDUs.
 
 ---
 

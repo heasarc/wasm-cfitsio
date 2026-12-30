@@ -12,6 +12,8 @@ src/
   index.d.ts        # TypeScript type definitions
   cpp/
     wrapper.cpp     # C++ Embind bridge between cfitsio/wcslib and JS
+docs/
+  README.md           # User guide and API examples
 tests/
   fits.test.js      # Vitest test suite
   fixtures/         # Sample FITS files (test.fits, btable.fits, etc.)
@@ -48,7 +50,7 @@ npm test          # vitest run (single pass)
 npm run test:watch  # vitest watch mode
 ```
 
-Tests cover images, binary tables (scalars, vectors, VLAs), ASCII tables, WCS transformations, and file modification/write-back.
+Tests cover images, binary tables (scalars, vectors, VLAs), ASCII tables, WCS transformations, FITS checksum generation/verification, and file modification/write-back.
 
 ## Code Conventions
 
@@ -56,6 +58,7 @@ Tests cover images, binary tables (scalars, vectors, VLAs), ASCII tables, WCS tr
 - The JS API is a single `FitsFile` class in `src/index.js` with TypeScript definitions in `src/index.d.ts`. Keep them in sync.
 - Data is transferred across the WASM boundary using zero-copy `TypedArray` views and `Module.HEAPU8.set()`. Respect Emscripten's memory model.
 - When modifying `wrapper.cpp`, ensure any new Embind bindings match the JS wrapper signatures.
+- Checksum generation uses CFITSIO's `fits_write_chksum()` through `FitsFile.writeChecksum()`. It updates `DATASUM` and `CHECKSUM` for the current HDU only; it must not create or require `CHECKVER`.
 
 ## CI / Release
 
